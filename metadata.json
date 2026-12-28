@@ -1,0 +1,7 @@
+{
+  "name": "EduID Admin Pro - School ID Card Management System",
+  "description": "Professional School ID Card Management Admin Panel web application for multi-school administration, student records, ID card requests, template designer, live analytics, and export tools connected to Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

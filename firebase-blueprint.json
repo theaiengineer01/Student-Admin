@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized EduID Admin Pro administrator profile verified against Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "maxLength": 60 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email", "active"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Registered institution with isolated workspace, login username, and 14-field formConfig.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "schoolCode": { "type": "string", "maxLength": 64 },
+        "username": { "type": "string", "maxLength": 128 },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "address": { "type": "string", "maxLength": 500 },
+        "principalName": { "type": "string", "maxLength": 150 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "district": { "type": "string", "maxLength": 120 },
+        "state": { "type": "string", "maxLength": 120 },
+        "pin": { "type": "string", "maxLength": 20 },
+        "academicSession": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "enabledFields": { "type": "object" },
+        "formConfig": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["schoolName", "schoolCode", "status"]
+    },
+    "SchoolAccount": {
+      "title": "SchoolAccount",
+      "description": "School login credentials and username lookup alias with salted SHA-256 verifier.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolCode": { "type": "string", "maxLength": 64 },
+        "schoolCodeLower": { "type": "string", "maxLength": 64 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "username": { "type": "string", "maxLength": 128 },
+        "usernameLower": { "type": "string", "maxLength": 128 },
+        "passwordSalt": { "type": "string", "maxLength": 256 },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "hashAlgorithm": { "type": "string", "maxLength": 64 },
+        "hashFormat": { "type": "string", "maxLength": 64 },
+        "passwordUpdatedAt": { "type": "string", "maxLength": 64 },
+        "isLookupAlias": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["schoolId", "username"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher record assigned to a school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 150 },
+        "teacherName": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "maxLength": 200 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "classAssigned": { "type": "string", "maxLength": 64 },
+        "section": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["schoolId"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record scoped to a school with photo URL or compressed base64 data URL.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "admissionNumber": { "type": "string", "maxLength": 64 },
+        "class": { "type": "string", "maxLength": 64 },
+        "section": { "type": "string", "maxLength": 32 },
+        "rollNumber": { "type": "string", "maxLength": 32 },
+        "academicSession": { "type": "string", "maxLength": 60 },
+        "parentMobile": { "type": "string", "maxLength": 30 },
+        "dob": { "type": "string", "maxLength": 40 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "bloodGroup": { "type": "string", "maxLength": 20 },
+        "fatherName": { "type": "string", "maxLength": 150 },
+        "motherName": { "type": "string", "maxLength": 150 },
+        "address": { "type": "string", "maxLength": 500 },
+        "photoUrl": { "type": "string", "maxLength": 900000 },
+        "addedByTeacher": { "type": "string", "maxLength": 200 },
+        "idCardStatus": { "type": "string", "enum": ["Pending", "Accepted", "Rejected", "Generated"] },
+        "adminRemark": { "type": "string", "maxLength": 500 },
+        "dateAdded": { "type": "string", "maxLength": 64 },
+        "archived": { "type": "boolean" },
+        "importSource": { "type": "string", "enum": ["SINGLE", "EXCEL", "PHOTO_COMBO", "COMBO"] },
+        "importBatchId": { "type": "string", "maxLength": 128 },
+        "photoFileName": { "type": "string", "maxLength": 250 }
+      },
+      "required": ["schoolId", "studentName"]
+    },
+    "IdCardRequest": {
+      "title": "IdCardRequest",
+      "description": "ID card generation and review request linked to a student and school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "admissionNumber": { "type": "string", "maxLength": 64 },
+        "class": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Pending", "Accepted", "Rejected", "Generated"] },
+        "adminRemark": { "type": "string", "maxLength": 500 },
+        "requestedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "importSource": { "type": "string", "enum": ["SINGLE", "EXCEL", "PHOTO_COMBO", "COMBO"] },
+        "importBatchId": { "type": "string", "maxLength": 128 },
+        "photoFileName": { "type": "string", "maxLength": 250 }
+      },
+      "required": ["schoolId", "studentId", "status"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit log of admin and school actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actor": { "type": "string", "maxLength": 200 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 100 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "schoolCode": { "type": "string", "maxLength": 64 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "importBatchId": { "type": "string", "maxLength": 128 },
+        "importSource": { "type": "string", "enum": ["SINGLE", "EXCEL", "PHOTO_COMBO", "COMBO"] },
+        "studentCount": { "type": "number" },
+        "classesSummary": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["id", "action", "timestamp"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Live notifications for school events, imports, and ID card status updates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "schoolCode": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "maxLength": 80 },
+        "action": { "type": "string", "maxLength": 80 },
+        "importBatchId": { "type": "string", "maxLength": 128 },
+        "importSource": { "type": "string", "enum": ["SINGLE", "EXCEL", "PHOTO_COMBO", "COMBO"] },
+        "studentCount": { "type": "number" },
+        "classesSummary": { "type": "string", "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "read", "createdAt"]
+    },
+    "IdCardTemplate": {
+      "title": "IdCardTemplate",
+      "description": "Per-school ID card layout and styling configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 150 },
+        "frontColor": { "type": "string", "maxLength": 32 },
+        "backColor": { "type": "string", "maxLength": 32 },
+        "fontFamily": { "type": "string", "maxLength": 64 },
+        "includeQr": { "type": "boolean" },
+        "includeStamp": { "type": "boolean" },
+        "includeSignature": { "type": "boolean" },
+        "principalSignatureUrl": { "type": "string", "maxLength": 200000 },
+        "schoolStampUrl": { "type": "string", "maxLength": 200000 },
+        "cardTitle": { "type": "string", "maxLength": 150 },
+        "backInstructions": { "type": "string", "maxLength": 1000 },
+        "layout": { "type": "string", "enum": ["standard", "modern", "compact"] },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["schoolId", "frontColor", "backColor", "layout"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Verified administrator accounts keyed by Firebase Auth UID."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Registered schools and their formConfig settings."
+    },
+    "/schools/{schoolId}/idCardTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/IdCardTemplate" },
+      "description": "Per-school custom ID card templates."
+    },
+    "/schoolAccounts/{accId}": {
+      "schema": { "$ref": "#/entities/SchoolAccount" },
+      "description": "School login credentials and username lookup aliases."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Teacher profiles associated with schools."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student records scoped by schoolId."
+    },
+    "/idCards/{cardId}": {
+      "schema": { "$ref": "#/entities/IdCardRequest" },
+      "description": "ID card approval requests linked to students."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Live activity and batch import notifications."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable-style audit trail of admin actions."
+    },
+    "/idCardTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/IdCardTemplate" },
+      "description": "Global/legacy ID card templates collection."
+    }
+  }
+}

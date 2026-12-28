@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1009749223376",
+    "firebase_url": "https://id-card-maker-e85cf-default-rtdb.firebaseio.com",
+    "project_id": "id-card-maker-e85cf",
+    "storage_bucket": "id-card-maker-e85cf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1009749223376:android:5b149575784cb26cb0fbd5",
+        "android_client_info": {
+          "package_name": "com.idcard.in"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1009749223376-2qeop3l5ms6qiajo7j71gln1s06abhvh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.idcard.in",
+            "certificate_hash": "f6ff898e3fdd1a1815f471f3e604f21b05d05a35"
+          }
+        },
+        {
+          "client_id": "1009749223376-kf5bce4ckdj9a3ce0666rsbco4dmus0b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcND9VSCVX3_2zdRyh4jlGM68jJwGdlFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1009749223376-kf5bce4ckdj9a3ce0666rsbco4dmus0b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

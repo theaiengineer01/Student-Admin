@@ -1,0 +1,400 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isEmailVerified() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'theaiengineer01@gmail.com';
+    }
+
+    function adminDocPath() {
+      return /databases/$(database)/documents/admins/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isBootstrapAdmin() ||
+        (
+          exists(adminDocPath()) &&
+          (
+            !('active' in get(adminDocPath()).data) ||
+            get(adminDocPath()).data.active != false
+          )
+        )
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAccountId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
+    function isValidStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isValidNum(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isValidStrOrTimestamp(data, key, maxLen) {
+      return !(key in data) ||
+        (data[key] is string && data[key].size() <= maxLen) ||
+        data[key] is timestamp;
+    }
+
+    function isValidAdmin(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'active']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == uid && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() <= 200 &&
+        data.active is bool &&
+        isValidStr(data, 'name', 150) &&
+        isValidStr(data, 'role', 60) &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64);
+    }
+
+    function isValidSchool(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolName', 'schoolCode', 'username', 'logoUrl', 'address',
+          'principalName', 'mobile', 'district', 'state', 'pin',
+          'academicSession', 'status', 'enabledFields', 'formConfig',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolName', 200) &&
+        isValidStr(data, 'schoolCode', 64) &&
+        isValidStr(data, 'username', 128) &&
+        isValidStr(data, 'logoUrl', 200000) &&
+        isValidStr(data, 'address', 500) &&
+        isValidStr(data, 'principalName', 150) &&
+        isValidStr(data, 'mobile', 30) &&
+        isValidStr(data, 'district', 120) &&
+        isValidStr(data, 'state', 120) &&
+        isValidStr(data, 'pin', 20) &&
+        isValidStr(data, 'academicSession', 60) &&
+        (!('status' in data) || data.status in ['Active', 'Inactive']) &&
+        (!('enabledFields' in data) || data.enabledFields is map) &&
+        (!('formConfig' in data) || data.formConfig is map) &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64);
+    }
+
+    function isValidSchoolAccount(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolId', 'schoolCode', 'schoolCodeLower', 'schoolName',
+          'username', 'usernameLower', 'passwordSalt', 'passwordHash',
+          'hashAlgorithm', 'hashFormat', 'passwordUpdatedAt',
+          'isLookupAlias', 'status', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'schoolCode', 64) &&
+        isValidStr(data, 'schoolCodeLower', 64) &&
+        isValidStr(data, 'schoolName', 200) &&
+        isValidStr(data, 'username', 128) &&
+        isValidStr(data, 'usernameLower', 128) &&
+        isValidStr(data, 'passwordSalt', 256) &&
+        isValidStr(data, 'passwordHash', 256) &&
+        isValidStr(data, 'hashAlgorithm', 64) &&
+        isValidStr(data, 'hashFormat', 64) &&
+        isValidStrOrTimestamp(data, 'passwordUpdatedAt', 64) &&
+        isValidBool(data, 'isLookupAlias') &&
+        (!('status' in data) || data.status in ['Active', 'Inactive']) &&
+        isValidBool(data, 'active') &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64);
+    }
+
+    function isValidTeacher(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolId', 'name', 'teacherName', 'email', 'mobile',
+          'phone', 'username', 'classAssigned', 'section', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'name', 150) &&
+        isValidStr(data, 'teacherName', 150) &&
+        isValidStr(data, 'email', 200) &&
+        isValidStr(data, 'mobile', 30) &&
+        isValidStr(data, 'phone', 30) &&
+        isValidStr(data, 'username', 128) &&
+        isValidStr(data, 'classAssigned', 64) &&
+        isValidStr(data, 'section', 32) &&
+        isValidStr(data, 'status', 40) &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64);
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolId', 'studentName', 'fullName', 'name', 'admissionNumber',
+          'class', 'className', 'section', 'rollNumber', 'academicSession',
+          'parentMobile', 'mobile', 'dob', 'dateOfBirth', 'gender',
+          'bloodGroup', 'fatherName', 'motherName', 'address', 'photoUrl',
+          'photoURL', 'addedByTeacher', 'teacherName', 'idCardStatus',
+          'adminRemark', 'dateAdded', 'archived', 'importSource',
+          'importBatchId', 'photoFileName', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'studentName', 150) &&
+        isValidStr(data, 'fullName', 150) &&
+        isValidStr(data, 'name', 150) &&
+        isValidStr(data, 'admissionNumber', 64) &&
+        isValidStr(data, 'class', 64) &&
+        isValidStr(data, 'className', 64) &&
+        isValidStr(data, 'section', 32) &&
+        isValidStr(data, 'rollNumber', 32) &&
+        isValidStr(data, 'academicSession', 60) &&
+        isValidStr(data, 'parentMobile', 30) &&
+        isValidStr(data, 'mobile', 30) &&
+        isValidStr(data, 'dob', 40) &&
+        isValidStr(data, 'dateOfBirth', 40) &&
+        isValidStr(data, 'gender', 30) &&
+        isValidStr(data, 'bloodGroup', 20) &&
+        isValidStr(data, 'fatherName', 150) &&
+        isValidStr(data, 'motherName', 150) &&
+        isValidStr(data, 'address', 500) &&
+        isValidStr(data, 'photoUrl', 900000) &&
+        isValidStr(data, 'photoURL', 900000) &&
+        isValidStr(data, 'addedByTeacher', 200) &&
+        isValidStr(data, 'teacherName', 200) &&
+        (!('idCardStatus' in data) || data.idCardStatus in ['Pending', 'Accepted', 'Rejected', 'Generated']) &&
+        isValidStr(data, 'adminRemark', 500) &&
+        isValidStrOrTimestamp(data, 'dateAdded', 64) &&
+        isValidBool(data, 'archived') &&
+        (!('importSource' in data) || data.importSource in ['SINGLE', 'EXCEL', 'PHOTO_COMBO', 'COMBO']) &&
+        isValidStr(data, 'importBatchId', 128) &&
+        isValidStr(data, 'photoFileName', 250) &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64);
+    }
+
+    function isValidIdCardRequest(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolId', 'schoolName', 'studentId', 'studentName',
+          'admissionNumber', 'class', 'status', 'adminRemark',
+          'requestedAt', 'updatedAt', 'importSource', 'importBatchId', 'photoFileName'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'schoolName', 200) &&
+        isValidStr(data, 'studentId', 128) &&
+        isValidStr(data, 'studentName', 150) &&
+        isValidStr(data, 'admissionNumber', 64) &&
+        isValidStr(data, 'class', 64) &&
+        (!('status' in data) || data.status in ['Pending', 'Accepted', 'Rejected', 'Generated']) &&
+        isValidStr(data, 'adminRemark', 500) &&
+        isValidStrOrTimestamp(data, 'requestedAt', 64) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64) &&
+        (!('importSource' in data) || data.importSource in ['SINGLE', 'EXCEL', 'PHOTO_COMBO', 'COMBO']) &&
+        isValidStr(data, 'importBatchId', 128) &&
+        isValidStr(data, 'photoFileName', 250);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolId', 'schoolName', 'schoolCode', 'title', 'message',
+          'read', 'createdAt', 'type', 'action', 'importBatchId',
+          'importSource', 'studentCount', 'batchCount', 'classesSummary',
+          'classes', 'metadata'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'schoolName', 200) &&
+        isValidStr(data, 'schoolCode', 64) &&
+        isValidStr(data, 'title', 200) &&
+        isValidStr(data, 'message', 2000) &&
+        isValidBool(data, 'read') &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStr(data, 'type', 80) &&
+        isValidStr(data, 'action', 80) &&
+        isValidStr(data, 'importBatchId', 128) &&
+        (!('importSource' in data) || data.importSource in ['SINGLE', 'EXCEL', 'PHOTO_COMBO', 'COMBO']) &&
+        isValidNum(data, 'studentCount') &&
+        isValidNum(data, 'batchCount') &&
+        isValidStr(data, 'classesSummary', 500) &&
+        (!('classes' in data) || (data.classes is string && data.classes.size() <= 500) || (data.classes is list && data.classes.size() <= 50)) &&
+        (!('metadata' in data) || data.metadata is map);
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasOnly([
+          'id', 'actor', 'actorUid', 'action', 'details', 'timestamp',
+          'createdAt', 'schoolId', 'schoolName', 'schoolCode', 'studentId',
+          'importBatchId', 'importSource', 'studentCount', 'batchCount',
+          'classesSummary', 'classes', 'metadata'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'actor', 200) &&
+        isValidStr(data, 'actorUid', 128) &&
+        isValidStr(data, 'action', 100) &&
+        isValidStr(data, 'details', 2000) &&
+        isValidStrOrTimestamp(data, 'timestamp', 64) &&
+        isValidStrOrTimestamp(data, 'createdAt', 64) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'schoolName', 200) &&
+        isValidStr(data, 'schoolCode', 64) &&
+        isValidStr(data, 'studentId', 128) &&
+        isValidStr(data, 'importBatchId', 128) &&
+        (!('importSource' in data) || data.importSource in ['SINGLE', 'EXCEL', 'PHOTO_COMBO', 'COMBO']) &&
+        isValidNum(data, 'studentCount') &&
+        isValidNum(data, 'batchCount') &&
+        isValidStr(data, 'classesSummary', 500) &&
+        (!('classes' in data) || (data.classes is string && data.classes.size() <= 500) || (data.classes is list && data.classes.size() <= 50)) &&
+        (!('metadata' in data) || data.metadata is map);
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasOnly([
+          'id', 'schoolId', 'name', 'frontColor', 'backColor', 'fontFamily',
+          'includeQr', 'includeStamp', 'includeSignature',
+          'principalSignatureUrl', 'schoolStampUrl', 'cardTitle',
+          'backInstructions', 'layout', 'updatedAt'
+        ]) &&
+        isValidStr(data, 'id', 128) &&
+        isValidStr(data, 'schoolId', 128) &&
+        isValidStr(data, 'name', 150) &&
+        isValidStr(data, 'frontColor', 32) &&
+        isValidStr(data, 'backColor', 32) &&
+        isValidStr(data, 'fontFamily', 64) &&
+        isValidBool(data, 'includeQr') &&
+        isValidBool(data, 'includeStamp') &&
+        isValidBool(data, 'includeSignature') &&
+        isValidStr(data, 'principalSignatureUrl', 200000) &&
+        isValidStr(data, 'schoolStampUrl', 200000) &&
+        isValidStr(data, 'cardTitle', 150) &&
+        isValidStr(data, 'backInstructions', 1000) &&
+        (!('layout' in data) || data.layout in ['standard', 'modern', 'compact']) &&
+        isValidStrOrTimestamp(data, 'updatedAt', 64);
+    }
+
+    // Startup connectivity probe
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Verified Admin profiles
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(uid) && isValidAdmin(incoming(), uid) && (
+        (isBootstrapAdmin() && request.auth.uid == uid && incoming().active == true && incoming().email.lower() == request.auth.token.email.lower()) ||
+        isAdmin()
+      );
+      allow update: if isAdmin() && isValidId(uid) && isValidAdmin(incoming(), uid) &&
+        incoming().uid == existing().uid;
+      allow delete: if isAdmin() && isValidId(uid) && request.auth.uid != uid;
+    }
+
+    // Schools & per-school ID card templates subcollection
+    match /schools/{schoolId} {
+      allow get: if isAdmin() && isValidId(schoolId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(schoolId) && isValidSchool(incoming());
+      allow update: if isAdmin() && isValidId(schoolId) && isValidSchool(incoming());
+      allow delete: if isAdmin() && isValidId(schoolId);
+
+      match /idCardTemplates/{templateId} {
+        allow get: if isAdmin() && isValidId(schoolId) && isValidId(templateId);
+        allow list: if isAdmin();
+        allow create: if isAdmin() && isValidId(schoolId) && isValidId(templateId) && isValidTemplate(incoming());
+        allow update: if isAdmin() && isValidId(schoolId) && isValidId(templateId) && isValidTemplate(incoming());
+        allow delete: if isAdmin() && isValidId(schoolId) && isValidId(templateId);
+      }
+    }
+
+    // School accounts & direct username lookup aliases
+    match /schoolAccounts/{accId} {
+      allow get: if isAdmin() && isValidAccountId(accId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAccountId(accId) && isValidSchoolAccount(incoming());
+      allow update: if isAdmin() && isValidAccountId(accId) && isValidSchoolAccount(incoming());
+      allow delete: if isAdmin() && isValidAccountId(accId);
+    }
+
+    // Teachers
+    match /teachers/{teacherId} {
+      allow get: if isAdmin() && isValidId(teacherId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(teacherId) && isValidTeacher(incoming());
+      allow update: if isAdmin() && isValidId(teacherId) && isValidTeacher(incoming());
+      allow delete: if isAdmin() && isValidId(teacherId);
+    }
+
+    // Students
+    match /students/{studentId} {
+      allow get: if isAdmin() && isValidId(studentId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(studentId) && isValidStudent(incoming());
+      allow update: if isAdmin() && isValidId(studentId) && isValidStudent(incoming());
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    // ID Card Requests
+    match /idCards/{cardId} {
+      allow get: if isAdmin() && isValidId(cardId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(cardId) && isValidIdCardRequest(incoming());
+      allow update: if isAdmin() && isValidId(cardId) && isValidIdCardRequest(incoming());
+      allow delete: if isAdmin() && isValidId(cardId);
+    }
+
+    // Notifications
+    match /notifications/{notifId} {
+      allow get: if isAdmin() && isValidId(notifId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(notifId) && isValidNotification(incoming());
+      allow update: if isAdmin() && isValidId(notifId) && isValidNotification(incoming());
+      allow delete: if isAdmin() && isValidId(notifId);
+    }
+
+    // Activity Logs
+    match /activityLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidActivityLog(incoming());
+      allow update: if isAdmin() && isValidId(logId) && isValidActivityLog(incoming());
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Legacy top-level ID card templates collection
+    match /idCardTemplates/{templateId} {
+      allow get: if isAdmin() && isValidId(templateId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(templateId) && isValidTemplate(incoming());
+      allow update: if isAdmin() && isValidId(templateId) && isValidTemplate(incoming());
+      allow delete: if isAdmin() && isValidId(templateId);
+    }
+  }
+}
